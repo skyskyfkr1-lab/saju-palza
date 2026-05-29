@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>사주팔자 무료 분석</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;700;900&display=swap');
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #f0d080;
+      --red: #c0392b;
+      --bg: #12080a;
+      --bg2: #1e1010;
+      --card: #271414;
+      --border: #4a2a1a;
+      --text: #f5e6c8;
+      --muted: #9a7a5a;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Serif KR', 'Malgun Gothic', serif;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(192,57,43,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.06) 0%, transparent 50%);
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      padding: 50px 20px 30px;
+      position: relative;
+    }
+    header::after {
+      content: '';
+      display: block;
+      width: 200px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 20px auto 0;
+    }
+    .site-title {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), #a06020);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+    .site-sub {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+    }
+    .deco-chars {
+      font-size: 1.4rem;
+      color: var(--gold);
+      opacity: 0.5;
+      letter-spacing: 0.5em;
+      margin-top: 8px;
+    }
+
+    /* ── MAIN ── */
+    main { max-width: 800px; margin: 0 auto; padding: 10px 20px 60px; }
+
+    /* ── INPUT CARD ── */
+    .input-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,168,76,0.15);
+    }
+    .input-card h2 {
+      font-size: 1.1rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .form-group {
+      flex: 1;
+      min-width: 130px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      background: #1a0c0c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .form-group select:focus,
+    .form-group input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(201,168,76,0.15);
+    }
+    .form-group select option { background: #1a0c0c; }
+
+    .gender-row { display: flex; gap: 12px; }
+    .gender-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.1em;
+    }
+    .gender-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+    .gender-btn.active { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold-light); }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .submit-btn {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8b0000, #c0392b, #8b0000);
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 4px 20px rgba(192,57,43,0.4);
+    }
+    .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* ── RESULT ── */
+    #result { display: none; }
+
+    .section-title {
+      font-size: 1rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      margin-bottom: 20px;
+      text-align: center;
+      position: relative;
+    }
+    .section-title::before, .section-title::after {
+      content: '◈';
+      margin: 0 12px;
+      opacity: 0.5;
+    }
+
+    /* ── FOUR PILLARS TABLE ── */
+    .pillars-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .pillars-table {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .pillar {
+      flex: 1;
+      max-width: 160px;
+      background: #1a0c0c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 10px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .pillar:hover { transform: translateY(-3px); }
+    .pillar-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      margin-bottom: 10px;
+    }
+    .pillar-top {
+      font-size: clamp(2rem, 6vw, 3rem);
+      line-height: 1;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .pillar-top.yang { color: #e74c3c; }
+    .pillar-top.yin  { color: #3498db; }
+    .pillar-bottom {
+      font-size: clamp(2rem, 6vw, 3rem);
+      line-height: 1;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .pillar-kr {
+      font-size: 0.78rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+    .pillar-elem {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .divider-line {
+      width: 60%;
+      height: 1px;
+      background: var(--border);
+      margin: 8px auto;
+    }
+
+    /* ── OHAENG ── */
+    .ohaeng-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 20px;
+    }
+    .ohaeng-grid {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .ohaeng-item {
+      flex: 1;
+      min-width: 80px;
+      max-width: 120px;
+      text-align: center;
+      padding: 14px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .ohaeng-icon { font-size: 1.8rem; margin-bottom: 6px; }
+    .ohaeng-name { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .ohaeng-count { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .ohaeng-bar-bg {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ohaeng-bar { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+
+    .elem-mok  { background: rgba(46,139,87,0.15);  border-color: rgba(46,139,87,0.3); }
+    .elem-mok  .ohaeng-name { color: #2ecc71; }
+    .elem-mok  .ohaeng-bar  { background: #2ecc71; }
+    .elem-hwa  { background: rgba(192,57,43,0.15);  border-color: rgba(192,57,43,0.3); }
+    .elem-hwa  .ohaeng-name { color: #e74c3c; }
+    .elem-hwa  .ohaeng-bar  { background: #e74c3c; }
+    .elem-to   { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.3); }
+    .elem-to   .ohaeng-name { color: #f1c40f; }
+    .elem-to   .ohaeng-bar  { background: #f1c40f; }
+    .elem-geum { background: rgba(189,195,199,0.12);border-color: rgba(189,195,199,0.3);}
+    .elem-geum .ohaeng-name { color: #bdc3c7; }
+    .elem-geum .ohaeng-bar  { background: #bdc3c7; }
+    .elem-su   { background: rgba(52,152,219,0.12); border-color: rgba(52,152,219,0.3); }
+    .elem-su   .ohaeng-name { color: #3498db; }
+    .elem-su   .ohaeng-bar  { background: #3498db; }
+
+    /* ── FORTUNE CARDS ── */
+    .fortune-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .fortune-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 18px;
+      transition: transform 0.2s;
+    }
+    .fortune-card:hover { transform: translateY(-2px); }
+    .fortune-card-icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .fortune-card-title {
+      font-size: 0.85rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .fortune-stars { color: #f39c12; font-size: 1rem; margin-bottom: 8px; }
+    .fortune-card p {
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: #d0b898;
+    }
+
+    /* ── PERSONALITY ── */
+    .personality-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 26px 24px;
+      margin-bottom: 20px;
+    }
+    .personality-card .label {
+      font-size: 0.78rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+    }
+    .personality-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+      color: var(--gold-light);
+    }
+    .personality-card p {
+      font-size: 0.88rem;
+      line-height: 2;
+      color: #d0b898;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 30px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 480px) {
+      .input-card { padding: 24px 16px; }
+      .pillars-table { gap: 8px; }
+      .pillar { padding: 12px 6px; }
+      .pillar-top, .pillar-bottom { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="deco-chars">乾 坤 坎 離</div>
+  <h1 class="site-title">사주팔자</h1>
+  <p class="site-sub">四柱八字 · 나의 운명을 읽다</p>
+</header>
+
+<main>
+  <!-- 입력 폼 -->
+  <div class="input-card">
+    <h2>✦ 생년월일시 입력</h2>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>출생 연도</label>
+        <input type="number" id="year" placeholder="예: 1990" min="1900" max="2025" />
+      </div>
+      <div class="form-group">
+        <label>월</label>
+        <select id="month">
+          <option value="">월 선택</option>
+          <option value="1">1월</option><option value="2">2월</option>
+          <option value="3">3월</option><option value="4">4월</option>
+          <option value="5">5월</option><option value="6">6월</option>
+          <option value="7">7월</option><option value="8">8월</option>
+          <option value="9">9월</option><option value="10">10월</option>
+          <option value="11">11월</option><option value="12">12월</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>일</label>
+        <select id="day">
+          <option value="">일 선택</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>출생 시간 (선택)</label>
+        <select id="hour">
+          <option value="-1">모름</option>
+          <option value="23">자시(子時) 23:00~01:00</option>
+          <option value="1">축시(丑時) 01:00~03:00</option>
+          <option value="3">인시(寅時) 03:00~05:00</option>
+          <option value="5">묘시(卯時) 05:00~07:00</option>
+          <option value="7">진시(辰時) 07:00~09:00</option>
+          <option value="9">사시(巳時) 09:00~11:00</option>
+          <option value="11">오시(午時) 11:00~13:00</option>
+          <option value="13">미시(未時) 13:00~15:00</option>
+          <option value="15">신시(申時) 15:00~17:00</option>
+          <option value="17">유시(酉時) 17:00~19:00</option>
+          <option value="19">술시(戌時) 19:00~21:00</option>
+          <option value="21">해시(亥時) 21:00~23:00</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>성별</label>
+        <div class="gender-row">
+          <button class="gender-btn active" id="btn-male" onclick="setGender('male')">♂ 남성</button>
+          <button class="gender-btn" id="btn-female" onclick="setGender('female')">♀ 여성</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">※ 사주팔자는 양력 기준으로 계산됩니다. 입춘 전후 출생자는 오차가 있을 수 있습니다.</p>
+    <button class="submit-btn" onclick="calculate()">✦ 사주팔자 분석하기 ✦</button>
+  </div>
+
+  <!-- 결과 -->
+  <div id="result">
+    <div class="pillars-card">
+      <div class="section-title">사주팔자 (四柱八字)</div>
+      <div class="pillars-table" id="pillarsTable"></div>
+    </div>
+
+    <div class="ohaeng-card">
+      <div class="section-title">오행 (五行) 분포</div>
+      <div class="ohaeng-grid" id="ohaengGrid"></div>
+    </div>
+
+    <div class="personality-card" id="personalityCard"></div>
+
+    <div class="section-title" style="margin-top:10px;">운세 분석</div>
+    <div class="fortune-grid" id="fortuneGrid"></div>
+  </div>
+</main>
+
+<footer>
+  ※ 본 서비스는 전통 명리학을 바탕으로 한 참고용 콘텐츠입니다.<br>
+  실제 상담은 전문 역술인과 함께하시기 바랍니다.
+</footer>
+
+<script>
+/* ============================================================
+   데이터
+============================================================ */
+const STEMS    = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const STEMS_KR = ['갑','을','병','정','무','기','경','신','임','계'];
+const BRANCHS    = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const BRANCHS_KR = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+const ANIMALS    = ['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+const ANIMAL_EMO = ['🐭','🐮','🐯','🐰','🐉','🐍','🐴','🐑','🐵','🐔','🐶','🐷'];
+
+// 오행 매핑 (천간)
+const STEM_ELEM  = [0,0,1,1,2,2,3,3,4,4]; // 木火土金水
+// 오행 매핑 (지지)
+const BRANCH_ELEM= [4,2,0,0,2,1,1,2,3,3,2,4]; // 子水丑土寅木卯木辰土巳火午火未土申金酉金戌土亥水
+
+const ELEM_NAMES = ['木','火','土','金','水'];
+const ELEM_KR    = ['목(木)','화(火)','토(土)','금(金)','수(水)'];
+const ELEM_ICONS = ['🌳','🔥','🏔️','⚙️','💧'];
+const ELEM_COLORS= ['elem-mok','elem-hwa','elem-to','elem-geum','elem-su'];
+
+const YANG_STEMS = [0,2,4,6,8]; // 갑병무경임
+
+// 일간 성격
+const STEM_PERSONA = {
+  0: { title:'갑목(甲木) 일간 — 큰 나무', desc:'강한 리더십과 추진력을 타고났습니다. 정직하고 솔직한 성품으로 주변의 신뢰를 받으며, 목표를 향해 꾸준히 나아가는 인내심이 뛰어납니다. 새로운 것에 도전하는 기상이 있어 개척자 기질이 강합니다.'},
+  1: { title:'을목(乙木) 일간 — 꽃과 덩굴', desc:'유연하고 적응력이 뛰어나며 섬세한 감수성을 지녔습니다. 예술적 재능과 미적 감각이 풍부하고 인간관계가 부드럽습니다. 겉으로는 온화하지만 내면에 강한 의지를 품고 있습니다.'},
+  2: { title:'병화(丙火) 일간 — 태양', desc:'밝고 활발한 에너지로 주변을 따뜻하게 합니다. 사교성이 뛰어나 어디서나 분위기를 이끄는 존재입니다. 열정과 자신감이 넘치며 포기를 모르는 승부사 기질이 있습니다.'},
+  3: { title:'정화(丁火) 일간 — 촛불', desc:'따뜻하고 깊은 감성으로 주변 사람에게 빛을 나눠줍니다. 집중력이 강하고 한 가지 일에 몰입하는 능력이 탁월합니다. 직관력과 통찰력이 뛰어나 예술·학문 분야에서 두각을 나타냅니다.'},
+  4: { title:'무토(戊土) 일간 — 산과 대지', desc:'묵직한 신뢰감과 포용력을 지닌 대인배 기질의 소유자입니다. 언행이 일치하고 한번 맺은 인연을 소중히 여깁니다. 안정적이고 믿음직스러워 조직의 기둥 역할을 자주 맡게 됩니다.'},
+  5: { title:'기토(己土) 일간 — 논밭', desc:'세심하고 실용적인 사고방식의 소유자입니다. 주변을 꼼꼼히 살피고 배려심이 깊어 인복이 많습니다. 겉보기에 유순해 보이지만 자신의 뜻을 끝까지 지키는 고집도 있습니다.'},
+  6: { title:'경금(庚金) 일간 — 바위·철광석', desc:'강직하고 결단력 있는 카리스마형 인물입니다. 불의를 참지 못하는 정의로운 성품이지만 때로는 강한 고집이 마찰을 빚기도 합니다. 군인·법조·스포츠 분야와 인연이 깊습니다.'},
+  7: { title:'신금(辛金) 일간 — 보석·칼날', desc:'예민한 감각과 완벽주의적 성향을 가졌습니다. 미적 안목이 뛰어나고 섬세하게 일을 처리합니다. 차갑게 보이지만 내면이 풍부하고, 한번 마음을 연 사람에게는 극진히 대합니다.'},
+  8: { title:'임수(壬水) 일간 — 바다·강', desc:'지혜롭고 넓은 포용력으로 다양한 사람을 끌어안습니다. 상황 파악이 빠르고 임기응변에 능해 위기 속에서도 침착함을 잃지 않습니다. 지적 호기심이 강해 학문적 성취가 큽니다.'},
+  9: { title:'계수(癸水) 일간 — 비·이슬', desc:'감수성이 풍부하고 창의적인 상상력을 지녔습니다. 내면세계가 깊고 직관력이 뛰어납니다. 겉으로는 조용해 보여도 내면에 다채로운 세계를 품고 있으며 예술·철학 분야에 소질이 있습니다.'},
+};
+
+let gender = 'male';
+function setGender(g) {
+  gender = g;
+  document.getElementById('btn-male').classList.toggle('active', g==='male');
+  document.getElementById('btn-female').classList.toggle('active', g==='female');
+}
+
+// 일 선택 옵션 동기화
+document.getElementById('month').addEventListener('change', updateDays);
+document.getElementById('year').addEventListener('change', updateDays);
+function updateDays() {
+  const y = +document.getElementById('year').value || 2000;
+  const m = +document.getElementById('month').value;
+  const sel = document.getElementById('day');
+  const cur = +sel.value;
+  const maxDay = m ? new Date(y, m, 0).getDate() : 31;
+  sel.innerHTML = '<option value="">일 선택</option>';
+  for (let d = 1; d <= maxDay; d++) {
+    const o = document.createElement('option');
+    o.value = d; o.textContent = d + '일';
+    if (d === cur) o.selected = true;
+    sel.appendChild(o);
+  }
+}
+updateDays();
+
+/* ============================================================
+   계산 함수
+============================================================ */
+function getYearPillar(year) {
+  const idx = (year - 4) % 60;
+  const stem   = ((idx % 10) + 10) % 10;
+  const branch = ((idx % 12) + 12) % 12;
+  return { stem, branch };
+}
+
+function getMonthPillar(year, month) {
+  // 월지: 인(2)월 = 2, 묘(3)월 = 3, ... (입춘 기준 근사)
+  // 1월→丑(1), 2월→寅(2), 3월→卯(3), ...
+  const branchMap = [1,2,3,4,5,6,7,8,9,10,11,0]; // Jan=丑 ... Dec=子
+  const branch = branchMap[month - 1];
+  // 월간: 연간에 따라 결정
+  const yearStem = ((year - 4) % 10 + 10) % 10;
+  const baseStems = [2,4,6,8,0]; // 갑기→병, 을경→무, 병신→경, 정임→임, 무계→갑
+  const startStem = baseStems[yearStem % 5];
+  // 인월(branch=2)부터 시작
+  const monthIndex = (branch - 2 + 12) % 12;
+  const stem = (startStem + monthIndex) % 10;
+  return { stem, branch };
+}
+
+function getDayPillar(year, month, day) {
+  // Julian Day Number
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
+  const jdn = day + Math.floor((153*m+2)/5) + 365*y + Math.floor(y/4)
+            - Math.floor(y/100) + Math.floor(y/400) - 32045;
+  // 기준: JDN 2415021(1900-01-01) = 甲戌(갑술, 60주기 index 10)
+  const ref = 2415021, refIdx = 10;
+  let idx = (jdn - ref + refIdx) % 60;
+  if (idx < 0) idx += 60;
+  const stem   = idx % 10;
+  const branch = idx % 12;
+  return { stem, branch };
+}
+
+function getHourPillar(hour, dayStem) {
+  // 시지
+  const hourBranchMap = { 23:0,0:0, 1:1,2:1, 3:2,4:2, 5:3,6:3,
+                           7:4,8:4, 9:5,10:5, 11:6,12:6, 13:7,14:7,
+                           15:8,16:8, 17:9,18:9, 19:10,20:10, 21:11,22:11 };
+  const branch = hourBranchMap[hour] ?? 0;
+  const baseStems = [0,2,4,6,8];
+  const startStem = baseStems[dayStem % 5];
+  const stem = (startStem + branch) % 10;
+  return { stem, branch };
+}
+
+/* ============================================================
+   렌더링
+============================================================ */
+function renderPillar(label, s, b, hasHour) {
+  if (!hasHour && label === '시주') {
+    return `<div class="pillar">
+      <div class="pillar-label">${label}</div>
+      <div class="pillar-top" style="color:var(--muted);font-size:1.5rem">?</div>
+      <div class="divider-line"></div>
+      <div class="pillar-bottom" style="color:var(--muted);font-size:1.5rem">?</div>
+      <div class="pillar-kr" style="color:var(--muted)">시간 미입력</div>
+    </div>`;
+  }
+  const isYang = YANG_STEMS.includes(s);
+  const topClass = isYang ? 'yang' : 'yin';
+  const elemS = ELEM_KR[STEM_ELEM[s]];
+  const elemB = ELEM_KR[BRANCH_ELEM[b]];
+  const animal = label === '연주' ? ` ${ANIMAL_EMO[b]}` : '';
+  return `<div class="pillar">
+    <div class="pillar-label">${label}</div>
+    <div class="pillar-top ${topClass}">${STEMS[s]}</div>
+    <div class="pillar-kr">${STEMS_KR[s]}${isYang?'(양)':'(음)'} · ${elemS}</div>
+    <div class="divider-line"></div>
+    <div class="pillar-bottom">${BRANCHS[b]}${animal}</div>
+    <div class="pillar-kr">${BRANCHS_KR[b]}${label==='연주'?' · '+ANIMALS[b]:''}</div>
+    <div class="pillar-elem">${elemB}</div>
+  </div>`;
+}
+
+function renderOhaeng(counts) {
+  const total = counts.reduce((a,b)=>a+b,0) || 8;
+  return counts.map((cnt, i) => `
+    <div class="ohaeng-item ${ELEM_COLORS[i]}">
+      <div class="ohaeng-icon">${ELEM_ICONS[i]}</div>
+      <div class="ohaeng-name">${ELEM_NAMES[i]}</div>
+      <div class="ohaeng-count">${cnt}개</div>
+      <div class="ohaeng-bar-bg">
+        <div class="ohaeng-bar" style="width:${Math.round(cnt/total*100)}%"></div>
+      </div>
+    </div>`).join('');
+}
+
+function stars(n) {
+  return '★'.repeat(n) + '☆'.repeat(5-n);
+}
+
+function renderFortune(yearB, dayS, dayB, gen) {
+  // 간단한 운세 생성 (일간·일지 기반 + 랜덤 seed)
+  const seed = (dayS * 3 + dayB * 7 + yearB) % 5;
+  const genFactor = gen === 'male' ? 0 : 1;
+
+  const careers = [
+    ['경영·관리직, 공무원, 법조인','조직 내에서 리더십을 발휘하는 직종에서 빛을 발합니다. 책임감과 추진력으로 높은 성과를 이룹니다.'],
+    ['예술·문화, 교육, 상담','섬세한 감성과 창의력을 살릴 수 있는 분야가 맞습니다. 사람을 돕고 가르치는 일에서 보람을 느낍니다.'],
+    ['금융·투자, 무역, IT','분석력과 판단력이 뛰어나 전문직이나 사업 분야에서 성공 가능성이 높습니다.'],
+    ['의료·복지, 연구, 학문','깊이 파고드는 집중력으로 학문·연구 분야에서 두각을 나타냅니다.'],
+    ['연예·스포츠, 영업, 서비스','활동적이고 사교적인 성향이 강해 사람을 만나는 직업에서 강점을 발휘합니다.'],
+  ];
+  const healths = [
+    ['소화기·위장 관리 필요','스트레스를 받으면 위장에 영향을 받기 쉽습니다. 규칙적인 식사와 충분한 수면이 중요합니다.'],
+    ['호흡기·피부 건강 유의','환절기 건강 관리가 중요합니다. 충분한 수분 섭취와 야외 활동을 권합니다.'],
+    ['심혈관·혈액순환 주의','과로와 스트레스가 누적되면 심장과 혈액순환에 무리가 올 수 있습니다. 규칙적인 운동이 필요합니다.'],
+    ['뼈·관절·근육 관리','무리한 활동보다는 꾸준한 스트레칭과 균형 잡힌 영양 섭취가 도움이 됩니다.'],
+    ['신장·방광 건강 유의','수분 섭취를 충분히 하고 냉기를 조심하세요. 정기 검진을 권합니다.'],
+  ];
+  const loves = [
+    ['신뢰와 헌신형','한번 마음을 주면 끝까지 지키는 스타일입니다. 상대에게 믿음과 안정감을 줍니다.'],
+    ['열정적·주도적 연애','표현이 적극적이고 연애에 에너지를 아끼지 않습니다. 상대방을 리드하는 경향이 있습니다.'],
+    ['로맨틱·감성형','감성이 풍부하고 세심한 배려가 돋보입니다. 작은 것에 의미를 두는 깊은 사랑을 합니다.'],
+    ['독립적·현실형','자신의 페이스를 지키는 연애를 선호합니다. 서로 존중하고 공간을 주는 관계가 잘 맞습니다.'],
+    ['친구 같은 연인형','자연스럽고 편안한 관계를 선호합니다. 공통 취미나 대화를 중시합니다.'],
+  ];
+  const wealths = [
+    ['꾸준한 재물 축적형','큰 기복 없이 안정적으로 재산을 모읍니다. 부동산·장기 투자와 인연이 있습니다.'],
+    ['사업·투자 재복형','과감한 결단력으로 사업에서 성과를 냅니다. 단, 충분한 준비가 선행되어야 합니다.'],
+    ['직업·전문직 재복형','기술과 지식으로 안정된 수입을 올립니다. 전문 자격증이나 특기가 큰 도움이 됩니다.'],
+    ['인맥·영업 재복형','사람을 통해 재물이 들어오는 구조입니다. 네트워크 관리가 재운의 핵심입니다.'],
+    ['학문·창작 재복형','지식이나 창작물이 재물로 이어지는 흐름입니다. 꾸준한 자기계발이 재운을 높입니다.'],
+  ];
+  const c = careers[(seed + genFactor) % 5];
+  const h = healths[seed % 5];
+  const l = loves[(seed + dayB) % 5];
+  const w = wealths[(seed + dayS) % 5];
+
+  const starC = 3 + (seed % 2) + (genFactor);
+  const starW = 2 + (dayS % 3);
+  const starL = 3 + (dayB % 2);
+  const starH = 3 + ((seed+1) % 2);
+
+  return [
+    { icon:'💼', title:'직업·진로운', stars: Math.min(starC,5), sub: c[0], desc: c[1] },
+    { icon:'💰', title:'재물·금전운', stars: Math.min(starW,5), sub: w[0], desc: w[1] },
+    { icon:'💕', title:'연애·결혼운', stars: Math.min(starL,5), sub: l[0], desc: l[1] },
+    { icon:'🌿', title:'건강·체질운', stars: Math.min(starH,5), sub: h[0], desc: h[1] },
+  ].map(f => `
+    <div class="fortune-card">
+      <div class="fortune-card-icon">${f.icon}</div>
+      <div class="fortune-card-title">${f.title}</div>
+      <div class="fortune-stars">${stars(f.stars)}</div>
+      <p><strong style="color:var(--gold-light)">${f.sub}</strong><br>${f.desc}</p>
+    </div>`).join('');
+}
+
+/* ============================================================
+   메인 계산
+============================================================ */
+function calculate() {
+  const year  = +document.getElementById('year').value;
+  const month = +document.getElementById('month').value;
+  const day   = +document.getElementById('day').value;
+  const hour  = +document.getElementById('hour').value;
+  const hasHour = hour >= 0;
+
+  if (!year || year < 1900 || year > 2025) return alert('올바른 연도를 입력하세요 (1900~2025)');
+  if (!month) return alert('월을 선택하세요');
+  if (!day)   return alert('일을 선택하세요');
+
+  const yp = getYearPillar(year);
+  const mp = getMonthPillar(year, month);
+  const dp = getDayPillar(year, month, day);
+  const hp = hasHour ? getHourPillar(hour, dp.stem) : null;
+
+  // 오행 카운트
+  const counts = [0,0,0,0,0];
+  const addElem = (s, b) => { counts[STEM_ELEM[s]]++; counts[BRANCH_ELEM[b]]++; };
+  addElem(yp.stem, yp.branch);
+  addElem(mp.stem, mp.branch);
+  addElem(dp.stem, dp.branch);
+  if (hp) addElem(hp.stem, hp.branch);
+
+  // 렌더링
+  document.getElementById('pillarsTable').innerHTML =
+    renderPillar('연주(年柱)', yp.stem, yp.branch, true) +
+    renderPillar('월주(月柱)', mp.stem, mp.branch, true) +
+    renderPillar('일주(日柱)', dp.stem, dp.branch, true) +
+    renderPillar('시주(時柱)', hp ? hp.stem : 0, hp ? hp.branch : 0, hasHour);
+
+  document.getElementById('ohaengGrid').innerHTML = renderOhaeng(counts);
+
+  const p = STEM_PERSONA[dp.stem];
+  document.getElementById('personalityCard').innerHTML = `
+    <div class="label">✦ 일간(日干) 성격 분석</div>
+    <h3>${p.title}</h3>
+    <p>${p.desc}</p>`;
+
+  document.getElementById('fortuneGrid').innerHTML =
+    renderFortune(yp.branch, dp.stem, dp.branch, gender);
+
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+  result.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+</script>
+</body>
+</html>
